@@ -11,7 +11,8 @@
     "ServerPlayerEntityMixin",
     "ServerPlayerInteractionManagerMixin",
     "compat.BetterCombatPlayerAttackHelperMixin",
-    "compat.BetterCombatServerNetworkMixin"
+    "compat.BetterCombatServerNetworkMixin",
+    "compat.GravestonesPlayerInventoryDataTypeMixin"
   ],
   "client": [
     "client.ClientPlayNetworkHandlerMixin",
