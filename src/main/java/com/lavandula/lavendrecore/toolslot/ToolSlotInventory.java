@@ -8,8 +8,11 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.RegistryWrapper;
 
 public final class ToolSlotInventory extends SimpleInventory {
+    private final PlayerInventory owner;
+
     public ToolSlotInventory(PlayerInventory owner) {
         super(ToolType.values().length);
+        this.owner = owner;
         addListener(inventory -> owner.markDirty());
     }
 
@@ -25,6 +28,7 @@ public final class ToolSlotInventory extends SimpleInventory {
         for (int i = 0; i < size(); i++) {
             setStack(i, other.getStack(i).copy());
         }
+        normalizeToolTypes();
     }
 
     public NbtCompound write(RegistryWrapper.WrapperLookup registries) {
@@ -45,6 +49,28 @@ public final class ToolSlotInventory extends SimpleInventory {
                     : ItemStack.EMPTY;
             // Let players recover tools if a data pack changes their tags after they are stored.
             setStack(type.ordinal(), stack);
+        }
+        normalizeToolTypes();
+    }
+
+    /** Moves legacy or multi-tagged items to their canonical slot when it is free. */
+    public void normalizeToolTypes() {
+        for (ToolType source : ToolType.values()) {
+            ItemStack stack = getStack(source.ordinal());
+            ToolType destination = ToolType.forStack(stack);
+            if (destination == null || destination == source) {
+                continue;
+            }
+            if (getStack(destination.ordinal()).isEmpty()) {
+                setStack(destination.ordinal(), stack);
+                setStack(source.ordinal(), ItemStack.EMPTY);
+            } else {
+                // A conflict can only come from old or malformed saved data. Keep the
+                // misplaced stack recoverable in the regular inventory when possible.
+                ItemStack displaced = stack.copy();
+                owner.insertStack(displaced);
+                setStack(source.ordinal(), displaced);
+            }
         }
     }
 }

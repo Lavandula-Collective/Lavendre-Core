@@ -32,6 +32,30 @@ public enum ToolType {
     }
 
     public boolean accepts(ItemStack stack) {
-        return !stack.isEmpty() && (stack.isIn(tag) || itemClass.isInstance(stack.getItem()));
+        return forStack(stack) == this;
+    }
+
+    /**
+     * Picks one stable home for items that carry more than one tool tag. Some modded
+     * tools are tagged as multiple tool types; without this ordering, quick-move can
+     * place a pickaxe into whichever matching slot happens to be empty first.
+     */
+    public static ToolType forStack(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        // A concrete vanilla tool class is more specific than a broad or overlapping tag.
+        for (ToolType type : values()) {
+            if (type.itemClass.isInstance(stack.getItem())) {
+                return type;
+            }
+        }
+        // For custom items that use multiple tool tags, enum order is the stable priority.
+        for (ToolType type : values()) {
+            if (stack.isIn(type.tag)) {
+                return type;
+            }
+        }
+        return null;
     }
 }

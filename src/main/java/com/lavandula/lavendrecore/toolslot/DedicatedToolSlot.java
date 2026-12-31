@@ -38,7 +38,9 @@ public final class DedicatedToolSlot extends Slot {
 
     @Override
     public boolean canTakeItems(PlayerEntity player) {
-        return isEnabled();
+        // Keep existing items recoverable even if the client setting hides the slots
+        // in creative mode or a stack was loaded into a legacy/mismatched slot.
+        return isEnabled() || hasStack();
     }
 
     @Override
